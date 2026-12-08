@@ -2,10 +2,12 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="家計メーター" />
+  <link rel="apple-touch-icon" href="icon.png" />
+  <link rel="icon" type="image/png" href="icon.png" />
   <title>よこみー家 かんたん家計メーター</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -14,12 +16,17 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
   <style>
-    body {
+    html, body {
       font-family: 'Inter', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: #f8fafc;
       color: #0f172a;
       word-break: keep-all;
       overflow-wrap: break-word;
+      touch-action: manipulation;
+      -webkit-text-size-adjust: 100%;
+    }
+    input, select, textarea {
+      font-size: 16px !important;
     }
     .tab-active {
       background-color: #1e293b;
@@ -149,8 +156,8 @@
         </div>
       </div>
 
-      <!-- Category Chips (9 items -> 3x3 clean grid) -->
-      <div id="categoryChips" class="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-3"></div>
+      <!-- Category Chips (10 items -> clean 2x5 on mobile, 5x2 on desktop) -->
+      <div id="categoryChips" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2 mb-3"></div>
 
       <!-- Amount + Memo + Submit -->
       <form id="entryForm" class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center">
@@ -165,7 +172,7 @@
           <button type="button" data-add="3000" class="quick-amt px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 whitespace-nowrap">+3,000</button>
         </div>
         <input id="memoInput" type="text" placeholder="メモ（例: セブン、ビッグ富士 ※任意）"
-          class="flex-1 px-3 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          class="flex-1 px-3 py-2.5 rounded-xl border border-slate-300 text-base text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500" />
         <button type="submit"
           class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-1.5 whitespace-nowrap">
           <i data-lucide="check" class="w-4 h-4"></i>
@@ -266,7 +273,7 @@
           <label class="block text-xs font-bold text-slate-700" for="gasUrlInput">Apps Script ウェブアプリ URL</label>
           <div class="flex flex-col sm:flex-row gap-2">
             <input id="gasUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec"
-              class="flex-1 px-3 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              class="flex-1 px-3 py-2.5 rounded-xl border border-slate-300 text-base focus:outline-none focus:ring-2 focus:ring-blue-500" />
             <button type="button" id="saveGasUrlBtn" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold whitespace-nowrap">
               保存して同期
             </button>
@@ -281,7 +288,7 @@
           <p class="text-xs font-bold text-emerald-900">奥様へ送る専用リンク（設定不要でそのまま開けます）</p>
           <p class="text-[11px] text-emerald-800">下のボタンでリンクをコピーして LINE で送り、奥様の Safari で開いて「ホーム画面に追加」してください。</p>
           <div class="flex flex-col sm:flex-row gap-2">
-            <input id="wifeShareUrlInput" type="text" readonly class="flex-1 px-3 py-2 rounded-lg border border-emerald-300 bg-white text-[11px] text-slate-700" />
+            <input id="wifeShareUrlInput" type="text" readonly class="flex-1 px-3 py-2 rounded-lg border border-emerald-300 bg-white text-slate-700" />
             <button type="button" id="copyWifeUrlBtn" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold whitespace-nowrap">
               奥様用リンクをコピー
             </button>
@@ -325,6 +332,9 @@
   <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-full shadow-lg whitespace-nowrap"></div>
 
   <script>
+    // Prevent pinch-zoom gestures on iOS Safari
+    document.addEventListener('gesturestart', e => e.preventDefault());
+
     const DEFAULT_CATEGORIES = [
       { id: 'super', name: 'スーパー・直売所', emoji: '🛒', target: 47000, baseline: 41923, group: 'food', micro: false, rule: '週1.1万円ペース。食材・お菓子・お酒も迷わず全部ここ' },
       { id: 'conv', name: 'コンビニ', emoji: '🏪', target: 5000, baseline: 35398, group: 'food', micro: true, rule: '週1回・1,200円以内。コーヒー・酒・スイーツ禁止' },
@@ -333,11 +343,12 @@
       { id: 'daily', name: '日用品(薬局・100均)', emoji: '🧴', target: 20000, baseline: 31648, group: 'life', micro: false, rule: '消耗品のみ。食品メインで買ったときはスーパーへ' },
       { id: 'car', name: '車・ガソリン・交通', emoji: '⛽', target: 35000, baseline: 82359, group: 'life', micro: false, rule: '遠出は旅行積立枠へ。普段移動は月3.5万円以内' },
       { id: 'medical', name: '医療・美容・温浴', emoji: '♨️', target: 14000, baseline: 23182, group: 'life', micro: false, rule: '松之湯は月2回(4千)・美容院5千・医療5千' },
-      { id: 'ec', name: 'EC・衣料・本・ｽﾎﾟｰﾂ', emoji: '📦', target: 25000, baseline: 64801, group: 'life', micro: false, rule: 'Amazonは48時間寝かせる。書籍月3千まで' },
-      { id: 'other', name: '交際費・その他予備', emoji: '🤝', target: 35000, baseline: 64292, group: 'life', micro: false, rule: '冠婚葬祭・交際費・使途不明を防ぐ予備枠' }
+      { id: 'ec', name: 'EC・衣料・本', emoji: '📦', target: 20000, baseline: 64801, group: 'life', micro: false, rule: 'Amazonは48時間寝かせる。衣料・書籍・生活雑貨' },
+      { id: 'hobby', name: '趣味・ゲーム・娯楽', emoji: '🎮', target: 10000, baseline: 0, group: 'life', micro: false, rule: 'ゲーム・漫画・個人のお楽しみ枠（月1万円以内）' },
+      { id: 'other', name: '交際費・その他予備', emoji: '🤝', target: 30000, baseline: 64292, group: 'life', micro: false, rule: '冠婚葬祭・交際費・使途不明を防ぐ予備枠' }
     ];
 
-    const STORAGE_KEY = 'yokomizo_kakei_gh_v1';
+    const STORAGE_KEY = 'yokomizo_kakei_gh_v2';
 
     function getDefaultMonth() {
       const now = new Date();
@@ -358,14 +369,13 @@
 
     function loadLocalState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('yokomizo_kakei_gh_v1');
         if (raw) {
           const parsed = JSON.parse(raw);
           state = { ...state, ...parsed, currentMonth: getDefaultMonth() };
         }
       } catch (e) {}
 
-      // Check URL parameter ?api=...
       try {
         const params = new URLSearchParams(window.location.search);
         const apiParam = params.get('api');
@@ -569,6 +579,7 @@
         const p = tgt > 0 ? Math.min(100, (sp / tgt) * 100) : (sp > 0 ? 100 : 0);
         const barColor = rem < 0 ? 'bg-rose-500' : p >= 80 ? 'bg-amber-500' : 'bg-emerald-500';
         const remColor = rem < 0 ? 'text-rose-600' : 'text-slate-900';
+        const subText = c.baseline > 0 ? `4-10月平均 ¥${c.baseline.toLocaleString('ja-JP')}` : '新設枠（月1万円上限）';
         return `<div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col justify-between">
           <div>
             <div class="flex items-start justify-between gap-2">
@@ -576,7 +587,7 @@
                 <span class="text-xl shrink-0">${c.emoji}</span>
                 <div class="min-w-0">
                   <h4 class="text-sm font-bold text-slate-900 truncate">${c.name}</h4>
-                  <p class="text-[11px] text-slate-500 whitespace-nowrap">4-10月平均 ¥${c.baseline.toLocaleString('ja-JP')}</p>
+                  <p class="text-[11px] text-slate-500 whitespace-nowrap">${subText}</p>
                 </div>
               </div>
               <button type="button" data-edit-cat="${c.id}" class="edit-target-btn shrink-0 text-xs px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold whitespace-nowrap">
