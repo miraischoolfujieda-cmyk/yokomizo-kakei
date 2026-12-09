@@ -159,25 +159,31 @@
       <!-- Category Chips (10 items -> clean 2x5 on mobile, 5x2 on desktop) -->
       <div id="categoryChips" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2 mb-3"></div>
 
-      <!-- Amount + Memo + Submit -->
-      <form id="entryForm" class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center">
-        <div class="relative flex-1 sm:max-w-[190px]">
-          <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold">¥</span>
-          <input id="amountInput" type="number" inputmode="numeric" min="1" step="1" placeholder="金額 (例: 1200)"
-            class="w-full pl-8 pr-3 py-2.5 rounded-xl border border-slate-300 text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" required />
+      <!-- Amount + Date + Memo + Submit -->
+      <form id="entryForm" class="space-y-2.5">
+        <div class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center">
+          <div class="relative flex-1 sm:max-w-[180px]">
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold">¥</span>
+            <input id="amountInput" type="number" inputmode="numeric" min="1" step="1" placeholder="金額 (例: 1200)"
+              class="w-full pl-8 pr-3 py-2.5 rounded-xl border border-slate-300 font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" required />
+          </div>
+          <div class="flex gap-1.5 flex-wrap">
+            <button type="button" data-add="500" class="quick-amt px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 whitespace-nowrap">+500</button>
+            <button type="button" data-add="1000" class="quick-amt px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 whitespace-nowrap">+1,000</button>
+            <button type="button" data-add="3000" class="quick-amt px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 whitespace-nowrap">+3,000</button>
+          </div>
+          <input id="dateInput" type="date" aria-label="購入日"
+            class="sm:w-[155px] px-3 py-2 rounded-xl border border-slate-300 text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
         </div>
-        <div class="flex gap-1.5 flex-wrap">
-          <button type="button" data-add="500" class="quick-amt px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 whitespace-nowrap">+500</button>
-          <button type="button" data-add="1000" class="quick-amt px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 whitespace-nowrap">+1,000</button>
-          <button type="button" data-add="3000" class="quick-amt px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 whitespace-nowrap">+3,000</button>
+        <div class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center">
+          <input id="memoInput" type="text" placeholder="メモ（例: セブン、ビッグ富士 ※任意）"
+            class="flex-1 px-3 py-2.5 rounded-xl border border-slate-300 text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <button type="submit"
+            class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-1.5 whitespace-nowrap">
+            <i data-lucide="check" class="w-4 h-4"></i>
+            記録する
+          </button>
         </div>
-        <input id="memoInput" type="text" placeholder="メモ（例: セブン、ビッグ富士 ※任意）"
-          class="flex-1 px-3 py-2.5 rounded-xl border border-slate-300 text-base text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500" />
-        <button type="submit"
-          class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-1.5 whitespace-nowrap">
-          <i data-lucide="check" class="w-4 h-4"></i>
-          記録する
-        </button>
       </form>
     </section>
 
@@ -201,14 +207,9 @@
     <section id="tab-meters" class="space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <p class="text-xs text-slate-500">各カードの「目標」を押すと、予算額を夫婦共通で変更できます。</p>
-        <div class="flex items-center gap-2">
-          <button type="button" id="refreshBtnTop" class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 whitespace-nowrap">
-            最新に更新
-          </button>
-          <button type="button" id="loadSampleBtn" class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 whitespace-nowrap">
-            お試し記録3件
-          </button>
-        </div>
+        <button type="button" id="refreshBtnTop" class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 whitespace-nowrap">
+          最新に更新
+        </button>
       </div>
 
       <!-- Food Macro Group -->
@@ -265,7 +266,7 @@
         <div>
           <h3 class="text-base font-bold text-slate-900">スプレッドシート連携設定</h3>
           <p class="text-xs text-slate-600 mt-1 leading-relaxed">
-            スプレッドシート側の Apps Script デプロイ URL（末尾が <code class="bg-slate-100 px-1 rounded">/exec</code>）を貼り付けて保存してください。
+            スプレッドシート側の Apps Script デプロイ URL（末尾が <code class="bg-slate-100 px-1 rounded">/exec</code>）を貼り付けて保存してください。アプリを画面に戻したときにも自動で最新化されます。
           </p>
         </div>
 
@@ -273,7 +274,7 @@
           <label class="block text-xs font-bold text-slate-700" for="gasUrlInput">Apps Script ウェブアプリ URL</label>
           <div class="flex flex-col sm:flex-row gap-2">
             <input id="gasUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec"
-              class="flex-1 px-3 py-2.5 rounded-xl border border-slate-300 text-base focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              class="flex-1 px-3 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500" />
             <button type="button" id="saveGasUrlBtn" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold whitespace-nowrap">
               保存して同期
             </button>
@@ -350,9 +351,13 @@
 
     const STORAGE_KEY = 'yokomizo_kakei_gh_v2';
 
-    function getDefaultMonth() {
+    function getTodayIso() {
       const now = new Date();
-      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    }
+
+    function getDefaultMonth() {
+      return getTodayIso().slice(0, 7);
     }
 
     let state = {
@@ -366,6 +371,7 @@
     };
     let editingCatId = null;
     let chartInstance = null;
+    let lastSyncAt = 0;
 
     function loadLocalState() {
       try {
@@ -424,6 +430,7 @@
         updateShareUi();
         return;
       }
+      lastSyncAt = Date.now();
       setSyncBadge('busy', '同期中...');
       document.getElementById('gasStatusMsg').textContent = 'スプレッドシートと同期中...';
       try {
@@ -462,6 +469,7 @@
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(payload)
         });
+        lastSyncAt = Date.now();
         setSyncBadge('ok', 'Google共有中');
       } catch (e) {
         setSyncBadge('local', '再同期推奨');
@@ -698,12 +706,13 @@
       return String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
 
-    function addEntry(amount, memo) {
-      const now = new Date();
-      const dateStr = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getDate()).padStart(2, '0')}`;
+    function addEntry(amount, memo, dateIso) {
+      const iso = dateIso || getTodayIso();
+      const monthStr = iso.slice(0, 7);
+      const dateStr = iso.replace(/-/g, '/');
       const entry = {
         id: String(Date.now()) + '_' + Math.random().toString(36).slice(2, 6),
-        month: state.currentMonth,
+        month: monthStr,
         date: dateStr,
         catId: state.selectedCatId,
         payer: state.selectedPayer,
@@ -711,6 +720,9 @@
         memo: memo.trim()
       };
       state.entries.push(entry);
+      if (monthStr !== state.currentMonth) {
+        state.currentMonth = monthStr;
+      }
       saveLocalState();
       renderAll();
       showToast('記録しました！');
@@ -718,6 +730,7 @@
     }
 
     function deleteEntry(id) {
+      if (!confirm('この記録を削除しますか？')) return;
       state.entries = state.entries.filter(e => e.id !== id);
       saveLocalState();
       renderAll();
@@ -756,6 +769,7 @@
     window.addEventListener('DOMContentLoaded', () => {
       loadLocalState();
       document.getElementById('gasUrlInput').value = state.gasUrl || '';
+      document.getElementById('dateInput').value = getTodayIso();
       updateShareUi();
 
       const sel = document.getElementById('historyFilterCat');
@@ -793,9 +807,11 @@
           return;
         }
         const memo = document.getElementById('memoInput').value;
-        addEntry(amt, memo);
+        const dateIso = document.getElementById('dateInput').value || getTodayIso();
+        addEntry(amt, memo, dateIso);
         document.getElementById('amountInput').value = '';
         document.getElementById('memoInput').value = '';
+        document.getElementById('dateInput').value = getTodayIso();
       });
 
       document.querySelectorAll('.nav-tab').forEach(btn => {
@@ -807,25 +823,12 @@
 
       document.getElementById('clearMonthBtn').addEventListener('click', () => {
         const m = state.currentMonth;
+        if (!confirm(`本当に ${m} の記録をすべて削除しますか？\n※スプレッドシートからも削除されます。`)) return;
         state.entries = state.entries.filter(e => e.month !== m);
         saveLocalState();
         renderAll();
         showToast('今月の入力をリセットしました');
         postToGas({ action: 'clearMonth', month: m });
-      });
-
-      document.getElementById('loadSampleBtn').addEventListener('click', () => {
-        const today = `${state.currentMonth.replace('-', '/')}/06`;
-        const samples = [
-          { id: 's1_' + Date.now(), month: state.currentMonth, date: today, catId: 'super', payer: '妻', amount: 4280, memo: 'ビッグ富士（食材まとめ買い）' },
-          { id: 's2_' + Date.now(), month: state.currentMonth, date: today, catId: 'conv', payer: '夫', amount: 680, memo: 'セブン（おにぎり・お茶）' },
-          { id: 's3_' + Date.now(), month: state.currentMonth, date: today, catId: 'cafe', payer: '夫', amount: 550, memo: 'コメダ珈琲' }
-        ];
-        state.entries.push(...samples);
-        saveLocalState();
-        renderAll();
-        showToast('お試し記録を3件追加しました');
-        postToGas({ action: 'addBatch', entries: samples });
       });
 
       document.getElementById('modalCancelBtn').addEventListener('click', () => {
@@ -885,6 +888,13 @@
           }
         };
         reader.readAsText(file);
+      });
+
+      // Auto-sync when returning to the app from background (throttled to 10s)
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && Date.now() - lastSyncAt > 10000) {
+          syncFromSheet(false);
+        }
       });
 
       renderAll();
